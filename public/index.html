@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catalog Search</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Sora', 'sans-serif'],
+              body: ['IBM Plex Sans', 'sans-serif'],
+            },
+            colors: {
+              ink: '#1f3142',
+              ocean: '#74b8dd',
+              mint: '#9ed2ee',
+              clay: '#4f9fc5',
+              sand: '#edf6fc',
+            },
+            boxShadow: {
+              panel: '0 16px 45px rgba(28, 45, 64, 0.14)',
+            },
+            keyframes: {
+              rise: {
+                '0%': { opacity: '0', transform: 'translateY(12px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+            },
+            animation: {
+              rise: 'rise .45s ease-out both',
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background:
+          radial-gradient(
+            72rem 35rem at 15% -10%,
+            rgba(158, 210, 238, 0.42),
+            transparent 60%
+          ),
+          radial-gradient(
+            62rem 30rem at 90% -12%,
+            rgba(116, 184, 221, 0.32),
+            transparent 62%
+          ),
+          linear-gradient(180deg, #f7fcff 0%, #eef7fd 55%, #e7f3fb 100%);
+      }
+      .suggest-box {
+        scrollbar-width: thin;
+        scrollbar-color: #9fc8df transparent;
+      }
+      .suggest-box::-webkit-scrollbar {
+        width: 8px;
+      }
+      .suggest-box::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: #9fc8df;
+      }
+      .suggest-item {
+        width: 100%;
+        border: 0;
+        border-bottom: 1px solid #e5edf3;
+        text-align: left;
+        background: transparent;
+        padding: 0.7rem 0.85rem;
+      }
+      .suggest-item:last-child {
+        border-bottom: 0;
+      }
+      .suggest-item.active,
+      .suggest-item:hover {
+        background: rgba(116, 184, 221, 0.2);
+      }
+      .suggest-item mark {
+        border-radius: 0.2rem;
+        background: rgba(158, 210, 238, 0.5);
+      }
+    </style>
+  </head>
+  <body class="font-body text-ink min-h-screen">
+    <main class="mx-auto max-w-6xl px-4 py-8 md:py-12">
+      <section
+        class="relative z-30 overflow-visible rounded-3xl border border-white/50 bg-white/70 p-4 md:p-6 shadow-panel backdrop-blur animate-rise"
+      >
+        <form id="search-form" class="space-y-4">
+          <div class="relative z-40">
+            <input
+              id="q"
+              name="q"
+              placeholder="Найти товар, бренд или описание..."
+              autocomplete="off"
+              class="w-full rounded-2xl border border-ocean/30 bg-white/90 px-4 py-3 pr-10 text-base outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
+            />
+            <div
+              id="suggest-box"
+              class="suggest-box absolute z-50 mt-2 hidden max-h-72 w-full overflow-y-auto rounded-2xl border border-ocean/30 bg-white/95 shadow-2xl backdrop-blur"
+            ></div>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+            <select
+              id="sort"
+              name="sort"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
+            >
+              <option value="">Сортировка: релевантность</option>
+              <option value="price_asc">Цена: по возрастанию</option>
+              <option value="price_desc">Цена: по убыванию</option>
+              <option value="newest">Сначала новые</option>
+            </select>
+
+            <select
+              id="size"
+              name="size"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
+            >
+              <option value="10">10 на странице</option>
+              <option value="20">20 на странице</option>
+              <option value="50">50 на странице</option>
+            </select>
+
+            <select
+              id="brand"
+              name="brand"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
+            >
+              <option value="">Все бренды</option>
+            </select>
+
+            <select
+              id="category"
+              name="category"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
+            >
+              <option value="">Все категории</option>
+            </select>
+
+            <input
+              id="minPrice"
+              name="minPrice"
+              type="number"
+              min="0"
+              placeholder="Цена от"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
+            />
+
+            <input
+              id="maxPrice"
+              name="maxPrice"
+              type="number"
+              min="0"
+              placeholder="Цена до"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-ocean focus:ring-2 focus:ring-ocean/20"
+            />
+
+            <div class="flex gap-2">
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-ocean px-3 py-2 text-sm font-semibold text-white transition hover:bg-ocean/90"
+              >
+                Найти
+              </button>
+              <button
+                type="button"
+                id="reset"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:bg-slate-50"
+              >
+                Сброс
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section
+        class="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-3 animate-rise"
+      >
+        <div
+          id="result"
+          class="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm text-ink/80"
+        >
+          Загрузка...
+        </div>
+
+        <div id="pager" class="flex items-center gap-2">
+          <button
+            type="button"
+            id="prev"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Назад
+          </button>
+          <span
+            id="page-info"
+            class="rounded-lg bg-ocean px-3 py-1.5 text-sm text-white"
+            >Страница 1 из 1</span
+          >
+          <button
+            type="button"
+            id="next"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Вперед
+          </button>
+        </div>
+      </section>
+
+      <section
+        id="items"
+        class="relative z-0 mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+      ></section>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
